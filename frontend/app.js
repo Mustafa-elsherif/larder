@@ -85,7 +85,7 @@ function byIngredients(have, exclude, limit = 40) {
 /* ---------- small components ---------- */
 function ratingStars(v) {
   if (!v) return "";
-  return `<span class="rating" title="${v} out of 4">★ ${v.toFixed(1)}</span>`;
+  return `<span class="rating" title="${v} out of 5">★ ${v.toFixed(1)}</span>`;
 }
 function nutritionLine(r) {
   const n = r.nutrition || {};
@@ -143,7 +143,7 @@ function renderDiscover() {
         <div class="side">
           <span class="kicker">Editor's pick</span>
           <h3>${esc(featured.title)}</h3>
-          <p>${featured.ing_keys.length} core ingredients, ${featured.directions.length} steps${featured.rating ? `, rated ${featured.rating.toFixed(1)} of 4` : ""}.</p>
+          <p>${featured.ing_keys.length} core ingredients, ${featured.directions.length} steps${featured.rating ? `, rated ${featured.rating.toFixed(1)} of 5` : ""}.</p>
           <button class="btn" data-id="${featured.id}" id="featured-go">Read the recipe</button>
         </div>
         <div class="body">
@@ -531,6 +531,12 @@ document.addEventListener("click", (e) => {
 function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem("larder-theme"); } catch (_) {}
+  // A ?theme=dark|light deep link wins and is remembered, so a theme can be shared.
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "dark" || q === "light") {
+    saved = q;
+    try { localStorage.setItem("larder-theme", q); } catch (_) {}
+  }
   if (saved) document.documentElement.setAttribute("data-theme", saved);
   updateThemeIcon();
 }
@@ -553,9 +559,18 @@ function updateThemeIcon() {
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 }
 
+function initPantryFromUrl() {
+  const p = new URLSearchParams(location.search);
+  const parse = (s) => (s || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  const have = parse(p.get("have")), exclude = parse(p.get("exclude"));
+  if (have.length) pantry.have = [...new Set(have)];
+  if (exclude.length) pantry.exclude = [...new Set(exclude)];
+}
+
 window.addEventListener("hashchange", router);
 window.addEventListener("DOMContentLoaded", () => {
   initTheme();
+  initPantryFromUrl();
   $("#theme-btn").addEventListener("click", toggleTheme);
   const nt = $("#nav-toggle");
   if (nt) nt.addEventListener("click", () => $(".nav").classList.toggle("open"));
