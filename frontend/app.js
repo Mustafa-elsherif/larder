@@ -5,6 +5,90 @@
 
 const API_BASE = (window.LARDER_API || "").replace(/\/$/, "");
 
+/* Language. With a backend, Gemini replies fully in the user's language. Offline,
+   the local responder detects the language and answers in it; recipe titles stay
+   as written in the source collection. */
+const AL = {
+  en: { offtopic: "I only help with cooking, recipes and the kitchen. Ask me a food question and I am glad to help.",
+        nomatch: "I could not find a close recipe for that. Try naming a main ingredient or a dish, for example a quick weeknight pasta.",
+        lead: (q) => `Here is what fits best from the Larder collection for "${q}":`,
+        keyIng: "Key ingredients:", firstSteps: "First steps:", alsoLike: "You might also like:",
+        allergy: "Check every ingredient label yourself and consult a professional for medical dietary needs." },
+  ar: { offtopic: "أساعد فقط في الطبخ والوصفات والمطبخ. اسألني سؤالاً عن الطعام ويسعدني مساعدتك.",
+        nomatch: "لم أجد وصفة قريبة لذلك. جرّب ذكر مكوّن رئيسي أو طبق، مثل معكرونة سريعة لعشاء يوم عادي.",
+        lead: (q) => `إليك أنسب ما وجدته في مجموعة Larder لـ "${q}":`,
+        keyIng: "المكونات الرئيسية:", firstSteps: "الخطوات الأولى:", alsoLike: "قد يعجبك أيضًا:",
+        allergy: "راجع ملصق كل مكوّن بنفسك واستشر مختصًا لأي احتياجات غذائية طبية." },
+  fr: { offtopic: "Je n'aide que pour la cuisine, les recettes et les plats. Posez-moi une question culinaire et je serai ravi de vous aider.",
+        nomatch: "Je n'ai pas trouvé de recette proche. Essayez d'indiquer un ingrédient principal ou un plat, par exemple des pâtes rapides pour un soir de semaine.",
+        lead: (q) => `Voici ce qui correspond le mieux dans la collection Larder pour "${q}" :`,
+        keyIng: "Ingrédients principaux :", firstSteps: "Premières étapes :", alsoLike: "Vous aimerez aussi :",
+        allergy: "Vérifiez vous-même l'étiquette de chaque ingrédient et consultez un professionnel pour tout besoin alimentaire médical." },
+  es: { offtopic: "Solo ayudo con cocina, recetas y temas de la cocina. Hazme una pregunta de comida y con gusto te ayudo.",
+        nomatch: "No encontré una receta cercana. Prueba nombrando un ingrediente principal o un plato, por ejemplo una pasta rápida entre semana.",
+        lead: (q) => `Esto es lo que mejor encaja en la colección de Larder para "${q}":`,
+        keyIng: "Ingredientes principales:", firstSteps: "Primeros pasos:", alsoLike: "También te puede gustar:",
+        allergy: "Revisa tú mismo la etiqueta de cada ingrediente y consulta a un profesional para necesidades dietéticas médicas." },
+  de: { offtopic: "Ich helfe nur bei Kochen, Rezepten und der Küche. Stellen Sie mir eine Frage zum Essen, dann helfe ich gern.",
+        nomatch: "Ich habe kein passendes Rezept gefunden. Nennen Sie eine Hauptzutat oder ein Gericht, zum Beispiel eine schnelle Pasta für unter der Woche.",
+        lead: (q) => `Das passt aus der Larder-Sammlung am besten zu "${q}":`,
+        keyIng: "Hauptzutaten:", firstSteps: "Erste Schritte:", alsoLike: "Das könnte Ihnen auch gefallen:",
+        allergy: "Prüfen Sie jedes Zutatenetikett selbst und konsultieren Sie bei medizinischen Ernährungsbedürfnissen eine Fachkraft." },
+  pt: { offtopic: "Só ajudo com culinária, receitas e cozinha. Faça uma pergunta sobre comida e terei prazer em ajudar.",
+        nomatch: "Não encontrei uma receita próxima. Tente indicar um ingrediente principal ou um prato, por exemplo uma massa rápida de dia de semana.",
+        lead: (q) => `Isto é o que melhor combina na coleção da Larder para "${q}":`,
+        keyIng: "Ingredientes principais:", firstSteps: "Primeiros passos:", alsoLike: "Você também pode gostar:",
+        allergy: "Verifique você mesmo o rótulo de cada ingrediente e consulte um profissional para necessidades alimentares médicas." },
+  it: { offtopic: "Aiuto solo con cucina, ricette e fornelli. Fammi una domanda sul cibo e sarò felice di aiutarti.",
+        nomatch: "Non ho trovato una ricetta vicina. Prova a indicare un ingrediente principale o un piatto, per esempio una pasta veloce infrasettimanale.",
+        lead: (q) => `Ecco cosa si adatta meglio nella raccolta Larder per "${q}":`,
+        keyIng: "Ingredienti principali:", firstSteps: "Primi passi:", alsoLike: "Potrebbe piacerti anche:",
+        allergy: "Controlla tu stesso l'etichetta di ogni ingrediente e consulta un professionista per esigenze alimentari mediche." },
+  ru: { offtopic: "Я помогаю только с готовкой, рецептами и кухней. Задайте вопрос о еде, и я с радостью помогу.",
+        nomatch: "Я не нашёл подходящего рецепта. Попробуйте назвать основной ингредиент или блюдо, например быструю пасту на будний вечер.",
+        lead: (q) => `Вот что лучше всего подходит из коллекции Larder для "${q}":`,
+        keyIng: "Основные ингредиенты:", firstSteps: "Первые шаги:", alsoLike: "Вам также может понравиться:",
+        allergy: "Сами проверяйте этикетку каждого ингредиента и обратитесь к специалисту при медицинских диетических потребностях." },
+  zh: { offtopic: "我只帮助烹饪、食谱和厨房相关的问题。问我一个美食问题，我很乐意帮忙。",
+        nomatch: "我没有找到相近的食谱。试着说出一种主要食材或一道菜，例如工作日晚上的快手意面。",
+        lead: (q) => `以下是 Larder 合集中最符合“${q}”的内容：`,
+        keyIng: "主要食材：", firstSteps: "第一步：", alsoLike: "你可能还喜欢：",
+        allergy: "请自行核对每种食材的标签，如有医疗饮食需求请咨询专业人士。" },
+  ja: { offtopic: "お手伝いできるのは料理、レシピ、キッチンに関することだけです。食べ物について質問してください。喜んでお手伝いします。",
+        nomatch: "近いレシピが見つかりませんでした。主な材料か料理名を教えてください。例えば平日の夜向けの簡単なパスタなど。",
+        lead: (q) => `Larder のコレクションから「${q}」に最も合うものはこちらです:`,
+        keyIng: "主な材料:", firstSteps: "最初の手順:", alsoLike: "こちらもおすすめ:",
+        allergy: "各材料のラベルはご自身で確認し、医療的な食事上の必要がある場合は専門家にご相談ください。" },
+  hi: { offtopic: "मैं केवल खाना पकाने, रेसिपी और रसोई में मदद करता हूं। खाने से जुड़ा सवाल पूछें, मुझे मदद करके खुशी होगी।",
+        nomatch: "मुझे उसके लिए कोई मिलती-जुलती रेसिपी नहीं मिली। कोई मुख्य सामग्री या व्यंजन बताएं, जैसे किसी व्यस्त शाम के लिए झटपट पास्ता।",
+        lead: (q) => `"${q}" के लिए Larder संग्रह में सबसे उपयुक्त यह है:`,
+        keyIng: "मुख्य सामग्री:", firstSteps: "पहले चरण:", alsoLike: "आपको यह भी पसंद आ सकता है:",
+        allergy: "हर सामग्री का लेबल स्वयं जांचें और किसी भी चिकित्सीय आहार आवश्यकता के लिए विशेषज्ञ से सलाह लें।" },
+};
+function detectLang(text) {
+  if (/[؀-ۿ]/.test(text)) return "ar";
+  if (/[Ѐ-ӿ]/.test(text)) return "ru";
+  if (/[가-힯]/.test(text)) return "ko";
+  if (/[぀-ヿ]/.test(text)) return "ja";
+  if (/[一-鿿]/.test(text)) return "zh";
+  if (/[ऀ-ॿ]/.test(text)) return "hi";
+  const s = " " + text.toLowerCase() + " ";
+  const hints = {
+    fr: [" le ", " la ", " les ", " avec ", " pour ", " quoi ", " recette ", " faire ", " puis "],
+    es: [" el ", " la ", " con ", " para ", " qué ", " receta ", " hacer ", " puedo "],
+    de: [" der ", " die ", " mit ", " was ", " kann ", " rezept ", " machen "],
+    pt: [" o ", " com ", " para ", " que ", " receita ", " fazer ", " posso "],
+    it: [" il ", " con ", " per ", " che ", " ricetta ", " fare ", " posso "],
+  };
+  let best = "en", bestN = 0;
+  for (const [l, ws] of Object.entries(hints)) {
+    const n = ws.filter((w) => s.includes(w)).length;
+    if (n > bestN) { bestN = n; best = l; }
+  }
+  return best;
+}
+function L(lang, key) { return (AL[lang] && AL[lang][key] != null) ? AL[lang][key] : AL.en[key]; }
+
 const PANTRY_STAPLES = new Set([
   "salt", "pepper", "water", "oil", "olive", "butter", "sugar", "flour",
   "garlic", "onion", "onions", "vegetable", "kosher", "black", "white",
@@ -410,20 +494,21 @@ async function ask(q) {
   return localAssistant(q);
 }
 function localAssistant(q) {
+  const lang = detectLang(q);
   if (OFF_TOPIC.test(q)) {
-    return { reply: "I only help with cooking, recipes and the kitchen. Ask me a food question and I am glad to help.", grounded_on: [] };
+    return { reply: L(lang, "offtopic"), grounded_on: [] };
   }
   const hits = searchRecipes(q).slice(0, 4);
   if (!hits.length) {
-    return { reply: "I could not find a close recipe for that. Try naming a main ingredient or a dish, for example a quick weeknight pasta.", grounded_on: [] };
+    return { reply: L(lang, "nomatch"), grounded_on: [] };
   }
   const lead = hits[0];
-  const lines = [`Here is what fits best from the Larder collection for "${q}":`, "", lead.title];
-  if (lead.ing_keys.length) lines.push(`Key ingredients: ${lead.ing_keys.slice(0, 8).join(", ")}.`);
-  if (lead.directions.length) lines.push("First steps: " + lead.directions.slice(0, 2).join(" "));
+  const lines = [L(lang, "lead")(q), "", lead.title];
+  if (lead.ing_keys.length) lines.push(`${L(lang, "keyIng")} ${lead.ing_keys.slice(0, 8).join(", ")}.`);
+  if (lead.directions.length) lines.push(L(lang, "firstSteps") + " " + lead.directions.slice(0, 2).join(" "));
   const others = hits.slice(1, 4).map((r) => r.title);
-  if (others.length) { lines.push(""); lines.push("You might also like: " + others.join("; ") + "."); }
-  if (ALLERGY.test(q)) { lines.push(""); lines.push("Check every ingredient label yourself and consult a professional for medical dietary needs."); }
+  if (others.length) { lines.push(""); lines.push(L(lang, "alsoLike") + " " + others.join("; ") + "."); }
+  if (ALLERGY.test(q)) { lines.push(""); lines.push(L(lang, "allergy")); }
   return { reply: lines.join("\n"), grounded_on: hits.map((r) => ({ id: r.id, title: r.title })) };
 }
 
