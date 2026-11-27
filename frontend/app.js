@@ -74,11 +74,11 @@ function detectLang(text) {
   if (/[ऀ-ॿ]/.test(text)) return "hi";
   const s = " " + text.toLowerCase() + " ";
   const hints = {
-    fr: [" le ", " la ", " les ", " avec ", " pour ", " quoi ", " recette ", " faire ", " puis "],
-    es: [" el ", " la ", " con ", " para ", " qué ", " receta ", " hacer ", " puedo "],
-    de: [" der ", " die ", " mit ", " was ", " kann ", " rezept ", " machen "],
-    pt: [" o ", " com ", " para ", " que ", " receita ", " fazer ", " posso "],
-    it: [" il ", " con ", " per ", " che ", " ricetta ", " fare ", " posso "],
+    fr: [" le ", " la ", " les ", " avec ", " pour ", " quoi ", " quel ", " quelle ", " recette ", " faire ", " puis ", " bonjour ", " cuisine ", " manger ", " plat ", " je "],
+    es: [" el ", " la ", " con ", " para ", " qué ", " que ", " receta ", " hacer ", " puedo ", " hola ", " cocina ", " comer ", " plato ", " cómo "],
+    de: [" der ", " die ", " mit ", " was ", " kann ", " rezept ", " machen ", " hallo ", " wie ", " ich ", " essen ", " kochen "],
+    pt: [" o ", " com ", " para ", " que ", " receita ", " fazer ", " posso ", " olá ", " como ", " cozinhar ", " comer "],
+    it: [" il ", " con ", " per ", " che ", " ricetta ", " fare ", " posso ", " ciao ", " come ", " cucina ", " mangiare "],
   };
   let best = "en", bestN = 0;
   for (const [l, ws] of Object.entries(hints)) {
