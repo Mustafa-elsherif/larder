@@ -1,0 +1,26 @@
+{
+  "calories": {
+    "n_train": 1572,
+    "n_test": 393,
+    "mae": 223.6,
+    "r2": 0.243,
+    "median_baseline_mae": 255.9,
+    "unit": "kcal"
+  },
+  "protein": {
+    "n_train": 1600,
+    "n_test": 401,
+    "mae": 12.3,
+    "r2": 0.281,
+    "median_baseline_mae": 14.1,
+    "unit": "g"
+  },
+  "fat": {
+    "n_train": 1602,
+    "n_test": 401,
+    "mae": 15.6,
+    "r2": 0.167,
+    "median_baseline_mae": 17.3,
+    "unit": "g"
+  }
+}

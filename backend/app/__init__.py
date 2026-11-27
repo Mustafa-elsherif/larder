@@ -1,0 +1,1 @@
+"""Larder backend application package."""

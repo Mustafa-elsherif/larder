@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Larder, cook with what you have</title>
+  <meta name="description" content="Larder finds recipes by the ingredients you already have, recommends dishes you will like, estimates nutrition, and answers cooking questions in any language." />
+  <meta name="theme-color" content="#9E2B1E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 29V15a10 10 0 0 1 20 0v14M4 29h24M6 20h20' fill='none' stroke='%239E2B1E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="#/" aria-label="Larder home">
+        <svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 29V15a10 10 0 0 1 20 0v14" />
+          <path d="M4 29h24" />
+          <path d="M6 20h20" />
+        </svg>
+        <span class="word">Lar<b>der</b></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#/">Discover</a>
+        <a href="#/pantry">Pantry</a>
+        <a href="#/cook">Assistant</a>
+        <a href="#/about">How it works</a>
+      </nav>
+      <button class="theme-toggle" id="theme-btn" aria-label="Switch light or dark theme"></button>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="view"><div class="loading">Setting the table…</div></main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>Larder, a recipe discovery platform.</span>
+      <span>Built on an open recipe dataset. Nutrition figures are estimates, not labels.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Optional: point the assistant at a running Larder API. Leave empty to answer
+    // locally from the bundled recipes. No API key is ever entered in the browser.
+    window.LARDER_API = "";
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

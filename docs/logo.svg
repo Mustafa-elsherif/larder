@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" width="320" height="96" role="img" aria-label="Larder">
+  <g fill="none" stroke="#9E2B1E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 84V44a26 26 0 0 1 52 0v40" />
+    <path d="M14 84h68" />
+    <path d="M22 62h52" />
+  </g>
+  <text x="98" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" letter-spacing="-1.5" fill="#241C15">Lar<tspan fill="#9E2B1E">der</tspan></text>
+</svg>
