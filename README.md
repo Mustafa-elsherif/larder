@@ -56,6 +56,8 @@ the browser from a precomputed data bundle, so it needs no backend.
 
 ## Architecture
 
+![How it works. Your kitchen: Ingredients as you would write them. Match: How much of each recipe is already there. Meaning: Recipes placed near each other by what they are about. Nutrition: Estimated where the source had none, and marked as such. Dinner: The few things still to buy, and the steps.](docs/diagrams/how-it-works.webp)
+
 ```
             data/recipes.json  (2,600 cleaned recipes)
                       |
@@ -79,6 +81,8 @@ instant; the user never waits for training. Metrics are measured on a held-out 2
 and reported honestly.
 
 **Nutrition estimation** (ridge regression on ingredient text, lower MAE is better):
+
+![Nutrition: a modest gain over the median. How much smaller the mean absolute error is than always guessing the median. The estimates stay rough, and the page marks them.](docs/diagrams/results.webp)
 
 | Nutrient | MAE | Median-baseline MAE | R² |
 | --- | --- | --- | --- |
